@@ -17,7 +17,7 @@ details. After success the workflow **disables itself**.
 ## How it works
 
 1. Checks whether an instance with the same name already exists (if so, it stops).
-2. Auto-detects the availability domain, a public subnet and the latest Ubuntu 24.04 ARM image.
+2. Auto-detects the availability domain, a public subnet and the latest Ubuntu 26.04 ARM image.
 3. Tries the configured sizes in order, by default `2 OCPU/12 GB` → `1/6`.
 4. On "out of capacity" it waits 60 s and retries; on `429 TooManyRequests` it backs off 3x longer.
 5. On success it waits until the instance is `RUNNING`, sends the public IP and OCID **by email
@@ -79,6 +79,7 @@ Optional **Variables** (same page, *Variables* tab). These are not secret and ar
 | Variable | Default | Meaning |
 |---|---|---|
 | `OCI_REGION` | `ap-mumbai-1` | your home region, e.g. `ap-hyderabad-1`, `eu-frankfurt-1` |
+| `OS_VERSION` | `26.04` | Ubuntu image version; OCI must publish a matching ARM image in your region |
 | `SHAPE` | `VM.Standard.A1.Flex` | instance shape; `VM.Standard.E2.1.Micro` (free AMD) is handy for a test run |
 | `SHAPE_CONFIGS` | `2:12,1:6` | `OCPU:RAM_GB` sizes, tried in order (Flex shapes only) |
 | `BOOT_VOLUME_GB` | `100` | boot disk size (Always Free total is 200 GB) |
@@ -89,7 +90,7 @@ Optional **Variables** (same page, *Variables* tab). These are not secret and ar
 ### 7. Run it
 **Actions → OCI A1 Sniper → Run workflow.** The log looks like this:
 ```
-[10:01:12] Using image: Canonical-Ubuntu-24.04-aarch64-...
+[10:01:12] Using image: Canonical-Ubuntu-26.04-aarch64-...
 [10:01:13] Region ap-mumbai-1 | VM.Standard.A1.Flex | trying: 2 OCPU/12 GB, 1 OCPU/6 GB
 [10:01:14] #1 2 OCPU/12 GB: out of capacity
 ```
