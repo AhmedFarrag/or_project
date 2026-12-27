@@ -61,6 +61,7 @@ jobs:
           DISPLAY_NAME: ${{ vars.DISPLAY_NAME }}
           RUN_MINUTES: ${{ vars.RUN_MINUTES }}
           RETRY_INTERVAL_SECONDS: ${{ vars.RETRY_INTERVAL_SECONDS }}
+          SEND_EMAIL_ON_SUCCESS: ${{ vars.SEND_EMAIL_ON_SUCCESS }}
         run: python oracle_sniper.py
 
       - name: Disable this workflow (instance obtained)

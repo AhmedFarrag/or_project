@@ -135,6 +135,9 @@ SMTP_PORT = int(env("SMTP_PORT", "465"))
 SMTP_USER = env("SMTP_USER")
 SMTP_PASS = env("SMTP_PASS")
 EMAIL_TO = env("EMAIL_TO", SMTP_USER)
+SEND_EMAIL_ON_SUCCESS = env("SEND_EMAIL_ON_SUCCESS", "false").lower() in (
+    "1", "true", "yes", "on"
+)
 
 NO_RETRY = oci.retry.NoneRetryStrategy()
 
@@ -346,23 +349,24 @@ def run():
                 log(f"Instance went to {state} (capacity reclaimed). Retrying.")
                 continue
 
-            ip = public_ip_of(compute, network, inst.id)
-            mask(ip)
-            ip_text = ip or "(not assigned yet - check the console)"
-            log(f"SUCCESS: instance is {state}. Details sent by email (not logged).")
-            send_email(
-                "OCI instance created",
-                f"Your Oracle Cloud instance is ready.\n\n"
-                f"Name:      {DISPLAY_NAME}\n"
-                f"Shape:     {SHAPE} ({size} RAM)\n"
-                f"Region:    {OCI_CONFIG['region']}\n"
-                f"State:     {state}\n"
-                f"Public IP: {ip_text}\n"
-                f"OCID:      {inst.id}\n\n"
-                f"Connect:   ssh -i <your-private-key> ubuntu@{ip_text}\n"
-                f"(Oracle Linux images use the user 'opc' instead of 'ubuntu'.)\n\n"
-                f"The GitHub workflow will now disable itself.\n",
-            )
+            if SEND_EMAIL_ON_SUCCESS:
+                ip = public_ip_of(compute, network, inst.id)
+                mask(ip)
+                ip_text = ip or "(not assigned yet - check the console)"
+                log(f"SUCCESS: instance is {state}. Details sent by email (not logged).")
+                send_email(
+                    "OCI instance created",
+                    f"Your Oracle Cloud instance is ready.\n\n"
+                    f"Name:      {DISPLAY_NAME}\n"
+                    f"Shape:     {SHAPE} ({size} RAM)\n"
+                    f"Region:    {OCI_CONFIG['region']}\n"
+                    f"State:     {state}\n"
+                    f"Public IP: {ip_text}\n"
+                    f"OCID:      {inst.id}\n\n"
+                    f"Connect:   ssh -i <your-private-key> ubuntu@{ip_text}\n"
+                    f"(Oracle Linux images use the user 'opc' instead of 'ubuntu'.)\n\n"
+                    f"The GitHub workflow will now disable itself.\n",
+                )
             set_github_output("done", "true")
             return
 

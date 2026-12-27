@@ -5,8 +5,8 @@ is often unavailable in popular regions such as Mumbai, Hyderabad, Frankfurt or 
 failing with **"Out of host capacity"**.
 
 This project runs on **GitHub Actions** every 15 minutes, retries the launch about once a
-minute, and as soon as Oracle has capacity it creates the instance and **emails you** the
-details. After success the workflow **disables itself**.
+minute, and as soon as Oracle has capacity it creates the instance and optionally **emails you**
+the details. After success the workflow **disables itself**.
 
 - Free: GitHub Actions minutes are unlimited for public repositories
 - No PC or server has to stay on
@@ -20,8 +20,8 @@ details. After success the workflow **disables itself**.
 2. Auto-detects the availability domain, a public subnet and the latest Ubuntu 26.04 ARM image.
 3. Tries the configured sizes in order, by default `2 OCPU/12 GB` → `1/6`.
 4. On "out of capacity" it waits 60 s and retries; on `429 TooManyRequests` it backs off 3x longer.
-5. On success it waits until the instance is `RUNNING`, sends the public IP and OCID **by email
-   only**, and disables the workflow.
+5. On success it waits until the instance is `RUNNING`, optionally sends the public IP and OCID
+   by email, and disables the workflow.
 
 ---
 
@@ -86,6 +86,7 @@ Optional **Variables** (same page, *Variables* tab). These are not secret and ar
 | `DISPLAY_NAME` | `free-arm-server` | instance name |
 | `RUN_MINUTES` | `25` | how long one run keeps retrying (keep below the workflow `timeout-minutes: 35`) |
 | `RETRY_INTERVAL_SECONDS` | `60` | delay between attempts (don't go lower) |
+| `SEND_EMAIL_ON_SUCCESS` | `false` | set to `true` to send instance details by email after a successful launch |
 
 ### 7. Run it
 **Actions → OCI A1 Sniper → Run workflow.** The log looks like this:
